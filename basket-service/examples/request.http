@@ -1,0 +1,25 @@
+# Example request (VS Code REST Client / IntelliJ HTTP client format).
+# In dev mode (VAULT_MODE=env) you can omit `credentials` and the service uses
+# SAINSBURYS_EMAIL / SAINSBURYS_PASSWORD from .env.
+
+POST http://localhost:8080/basket/build
+Content-Type: application/json
+x-api-key: {{SERVICE_API_KEY}}
+
+{
+  "items": [
+    { "name": "whole milk", "category": "Dairy" },
+    { "name": "free range eggs", "category": "Dairy" },
+    { "name": "wholemeal bread", "category": "Bakery" }
+  ]
+}
+
+### With credentials in the body (not recommended long-term)
+# POST http://localhost:8080/basket/build
+# Content-Type: application/json
+# x-api-key: {{SERVICE_API_KEY}}
+#
+# {
+#   "items": [{ "name": "bananas" }],
+#   "credentials": { "email": "you@example.com", "password": "..." }
+# }

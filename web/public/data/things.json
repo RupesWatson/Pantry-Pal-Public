@@ -1,0 +1,511 @@
+{
+  "things": [
+    {
+      "id": "toilet-roll",
+      "thing": "Toilet roll",
+      "category": "Household",
+      "behaviour": "periodic",
+      "timesBought": 6,
+      "intervalDays": 21,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-05-30",
+      "preferred": {
+        "name": "Soft White Toilet Rolls x9",
+        "size": "x9",
+        "lastPrice": "£5.50",
+        "sku": "/gol-ui/product/toilet-roll",
+        "currentPrice": "£5.50",
+        "nectarPrice": "£5.00"
+      },
+      "variants": [
+        {
+          "name": "Soft White Toilet Rolls x9",
+          "size": "x9",
+          "lastPrice": "£5.50",
+          "timesBought": 6,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-05-30"
+        },
+        {
+          "name": "Quilted Toilet Tissue x9",
+          "timesBought": 4,
+          "lastBought": "2026-04-10"
+        },
+        {
+          "name": "Recycled Toilet Rolls x12",
+          "timesBought": 3,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "kitchen-roll",
+      "thing": "Kitchen roll",
+      "category": "Household",
+      "behaviour": "periodic",
+      "timesBought": 4,
+      "intervalDays": 28,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-05-25",
+      "preferred": {
+        "name": "Kitchen Towel Rolls x2",
+        "size": "x2",
+        "lastPrice": "£3.00",
+        "sku": "/gol-ui/product/kitchen-roll",
+        "currentPrice": "£3.00"
+      },
+      "variants": [
+        {
+          "name": "Kitchen Towel Rolls x2",
+          "size": "x2",
+          "lastPrice": "£3.00",
+          "timesBought": 4,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-05-25"
+        },
+        {
+          "name": "Super-Absorbent Kitchen Roll x2",
+          "timesBought": 2,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "washing-up-liquid",
+      "thing": "Washing up liquid",
+      "category": "Household",
+      "behaviour": "periodic",
+      "timesBought": 3,
+      "intervalDays": 35,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-05-10",
+      "preferred": {
+        "name": "Original Washing Up Liquid 450ml",
+        "size": "450ml",
+        "lastPrice": "£1.10",
+        "sku": "/gol-ui/product/washing-up-liquid",
+        "currentPrice": "£1.10"
+      },
+      "variants": [
+        {
+          "name": "Original Washing Up Liquid 450ml",
+          "size": "450ml",
+          "lastPrice": "£1.10",
+          "timesBought": 3,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-05-10"
+        },
+        {
+          "name": "Lemon Washing Up Liquid 450ml",
+          "timesBought": 1,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "semi-skimmed-milk",
+      "thing": "Semi-skimmed milk",
+      "category": "Dairy",
+      "behaviour": "staple",
+      "timesBought": 20,
+      "intervalDays": 5,
+      "typicalQty": "2",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-06-18",
+      "preferred": {
+        "name": "British Semi-Skimmed Milk 2.27L",
+        "size": "2.27L (4 pint)",
+        "lastPrice": "£1.45",
+        "sku": "/gol-ui/product/semi-skimmed-milk",
+        "currentPrice": "£1.45"
+      },
+      "variants": [
+        {
+          "name": "British Semi-Skimmed Milk 2.27L",
+          "size": "2.27L (4 pint)",
+          "lastPrice": "£1.45",
+          "timesBought": 20,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-06-18"
+        },
+        {
+          "name": "Semi-Skimmed Milk 1.13L",
+          "timesBought": 18,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "pasta",
+      "thing": "Pasta",
+      "category": "Pantry",
+      "behaviour": "staple",
+      "timesBought": 12,
+      "intervalDays": 10,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-06-12",
+      "preferred": {
+        "name": "Penne Pasta 500g",
+        "size": "500g",
+        "lastPrice": "£0.75",
+        "sku": "/gol-ui/product/pasta",
+        "currentPrice": "£0.75"
+      },
+      "variants": [
+        {
+          "name": "Penne Pasta 500g",
+          "size": "500g",
+          "lastPrice": "£0.75",
+          "timesBought": 12,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-06-12"
+        },
+        {
+          "name": "Fusilli Pasta 500g",
+          "timesBought": 10,
+          "lastBought": "2026-04-10"
+        },
+        {
+          "name": "Spaghetti 500g",
+          "timesBought": 9,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "chopped-tomatoes",
+      "thing": "Chopped tomatoes",
+      "category": "Pantry",
+      "behaviour": "staple",
+      "timesBought": 14,
+      "intervalDays": 7,
+      "typicalQty": "2",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-06-13",
+      "preferred": {
+        "name": "Italian Chopped Tomatoes 400g",
+        "size": "400g",
+        "lastPrice": "£0.55",
+        "sku": "/gol-ui/product/chopped-tomatoes",
+        "currentPrice": "£0.55",
+        "nectarPrice": "£0.50"
+      },
+      "variants": [
+        {
+          "name": "Italian Chopped Tomatoes 400g",
+          "size": "400g",
+          "lastPrice": "£0.55",
+          "timesBought": 14,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-06-13"
+        },
+        {
+          "name": "Chopped Tomatoes with Basil 400g",
+          "timesBought": 12,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "bananas",
+      "thing": "Bananas",
+      "category": "Produce",
+      "behaviour": "staple",
+      "timesBought": 22,
+      "intervalDays": 7,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-06-17",
+      "preferred": {
+        "name": "Bananas Loose",
+        "lastPrice": "£0.13",
+        "sku": "/gol-ui/product/bananas",
+        "currentPrice": "£0.13"
+      },
+      "variants": [
+        {
+          "name": "Bananas Loose",
+          "lastPrice": "£0.13",
+          "timesBought": 22,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-06-17"
+        },
+        {
+          "name": "Fairtrade Bananas x5",
+          "timesBought": 20,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "cheddar-cheese",
+      "thing": "Cheddar cheese",
+      "category": "Dairy",
+      "behaviour": "periodic",
+      "timesBought": 8,
+      "intervalDays": 14,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-06-08",
+      "preferred": {
+        "name": "Mature Cheddar Cheese 400g",
+        "size": "400g",
+        "lastPrice": "£3.25",
+        "sku": "/gol-ui/product/cheddar-cheese",
+        "currentPrice": "£3.25"
+      },
+      "variants": [
+        {
+          "name": "Mature Cheddar Cheese 400g",
+          "size": "400g",
+          "lastPrice": "£3.25",
+          "timesBought": 8,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-06-08"
+        },
+        {
+          "name": "Mild Cheddar 400g",
+          "timesBought": 6,
+          "lastBought": "2026-04-10"
+        },
+        {
+          "name": "Vintage Cheddar 350g",
+          "timesBought": 5,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "ground-coffee",
+      "thing": "Ground coffee",
+      "category": "Beverages",
+      "behaviour": "periodic",
+      "timesBought": 4,
+      "intervalDays": 30,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-05-22",
+      "preferred": {
+        "name": "Medium Roast Ground Coffee 227g",
+        "size": "227g",
+        "lastPrice": "£3.50",
+        "sku": "/gol-ui/product/ground-coffee",
+        "currentPrice": "£3.50",
+        "nectarPrice": "£3.00"
+      },
+      "variants": [
+        {
+          "name": "Medium Roast Ground Coffee 227g",
+          "size": "227g",
+          "lastPrice": "£3.50",
+          "timesBought": 4,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-05-22"
+        },
+        {
+          "name": "Decaf Ground Coffee 227g",
+          "timesBought": 2,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "tomato-ketchup",
+      "thing": "Tomato ketchup",
+      "category": "Condiments",
+      "behaviour": "periodic",
+      "timesBought": 3,
+      "intervalDays": 60,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-04-20",
+      "preferred": {
+        "name": "Tomato Ketchup 700g",
+        "size": "700g",
+        "lastPrice": "£2.50",
+        "sku": "/gol-ui/product/tomato-ketchup",
+        "currentPrice": "£2.50"
+      },
+      "variants": [
+        {
+          "name": "Tomato Ketchup 700g",
+          "size": "700g",
+          "lastPrice": "£2.50",
+          "timesBought": 3,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-04-20"
+        }
+      ]
+    },
+    {
+      "id": "greek-yogurt",
+      "thing": "Greek yogurt",
+      "category": "Dairy",
+      "behaviour": "staple",
+      "timesBought": 11,
+      "intervalDays": 7,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-06-14",
+      "preferred": {
+        "name": "Natural Greek Yogurt 500g",
+        "size": "500g",
+        "lastPrice": "£1.75",
+        "sku": "/gol-ui/product/greek-yogurt",
+        "currentPrice": "£1.75"
+      },
+      "variants": [
+        {
+          "name": "Natural Greek Yogurt 500g",
+          "size": "500g",
+          "lastPrice": "£1.75",
+          "timesBought": 11,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-06-14"
+        },
+        {
+          "name": "Low-Fat Greek Yogurt 500g",
+          "timesBought": 9,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "cola",
+      "thing": "Cola",
+      "category": "Beverages",
+      "behaviour": "periodic",
+      "timesBought": 6,
+      "intervalDays": 14,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-06-09",
+      "preferred": {
+        "name": "Diet Cola 2L",
+        "size": "2L",
+        "lastPrice": "£1.85",
+        "sku": "/gol-ui/product/cola",
+        "currentPrice": "£1.85",
+        "nectarPrice": "£1.50"
+      },
+      "variants": [
+        {
+          "name": "Diet Cola 2L",
+          "size": "2L",
+          "lastPrice": "£1.85",
+          "timesBought": 6,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-06-09"
+        }
+      ]
+    },
+    {
+      "id": "crisps-multipack",
+      "thing": "Crisps multipack",
+      "category": "Snacks",
+      "behaviour": "periodic",
+      "timesBought": 7,
+      "intervalDays": 14,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-06-10",
+      "preferred": {
+        "name": "Ready Salted Crisps Multipack 6x25g",
+        "size": "6x25g",
+        "lastPrice": "£1.65",
+        "sku": "/gol-ui/product/crisps-multipack",
+        "currentPrice": "£1.65"
+      },
+      "variants": [
+        {
+          "name": "Ready Salted Crisps Multipack 6x25g",
+          "size": "6x25g",
+          "lastPrice": "£1.65",
+          "timesBought": 7,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-06-10"
+        },
+        {
+          "name": "Cheese & Onion Crisps 6x25g",
+          "timesBought": 5,
+          "lastBought": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "tissues",
+      "thing": "Tissues",
+      "category": "Household",
+      "behaviour": "occasional",
+      "timesBought": 2,
+      "intervalDays": null,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-05-15",
+      "preferred": {
+        "name": "Soft Tissues Cube 60 Sheets",
+        "size": "60 sheets",
+        "lastPrice": "£1.00",
+        "sku": "/gol-ui/product/tissues",
+        "currentPrice": "£1.00"
+      },
+      "variants": [
+        {
+          "name": "Soft Tissues Cube 60 Sheets",
+          "size": "60 sheets",
+          "lastPrice": "£1.00",
+          "timesBought": 2,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-05-15"
+        }
+      ]
+    },
+    {
+      "id": "bin-bags",
+      "thing": "Bin bags",
+      "category": "Household",
+      "behaviour": "periodic",
+      "timesBought": 2,
+      "intervalDays": 45,
+      "typicalQty": "1",
+      "confidence": 0.8,
+      "firstBought": "2026-01-05",
+      "lastBought": "2026-05-05",
+      "preferred": {
+        "name": "Tie-Top Refuse Sacks x20",
+        "size": "x20",
+        "lastPrice": "£1.50",
+        "sku": "/gol-ui/product/bin-bags",
+        "currentPrice": "£1.50"
+      },
+      "variants": [
+        {
+          "name": "Tie-Top Refuse Sacks x20",
+          "size": "x20",
+          "lastPrice": "£1.50",
+          "timesBought": 2,
+          "firstBought": "2026-01-05",
+          "lastBought": "2026-05-05"
+        }
+      ]
+    }
+  ]
+}

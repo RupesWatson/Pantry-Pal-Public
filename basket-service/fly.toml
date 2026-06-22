@@ -1,0 +1,23 @@
+# Sample Fly.io config. Run `fly launch --no-deploy` to generate your own app
+# name/region, or edit `app` below and `fly deploy`. Playwright needs real RAM —
+# 1GB is the practical floor for headless Chromium.
+app = "pantry-pal-basket-service"
+primary_region = "lhr" # London — close to sainsburys.co.uk
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"   # scale to zero when idle (this is an on-demand job)
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
+
+# Secrets (do NOT put these here — set with `fly secrets set`):
+#   fly secrets set SERVICE_API_KEY=... SAINSBURYS_EMAIL=... SAINSBURYS_PASSWORD=...
+#   fly secrets set ANTHROPIC_API_KEY=...   # optional tie-breaker

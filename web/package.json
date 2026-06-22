@@ -1,0 +1,27 @@
+{
+  "name": "pantry-pal-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Web version of Pantry Pal: upload fridge/pantry photos, get an AI meal plan + shopping list, and auto-fill a Sainsbury's basket.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "offers": "node scripts/build-offers.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vercel/node": "^3.2.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.0"
+  }
+}

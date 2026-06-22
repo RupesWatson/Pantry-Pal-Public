@@ -1,0 +1,30 @@
+{
+  "name": "pantry-pal-basket-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Headless-browser backend that auto-fills a Sainsbury's basket from a Pantry Pal shopping list. Stops before checkout.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "postinstall": "playwright install chromium || true"
+  },
+  "dependencies": {
+    "fastify": "^4.28.1",
+    "playwright": "^1.48.0",
+    "tsx": "^4.19.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.0"
+  }
+}

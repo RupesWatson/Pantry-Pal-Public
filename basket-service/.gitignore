@@ -1,0 +1,24 @@
+node_modules/
+dist/
+*.log
+selector-drift.log
+.env
+.env.local
+.DS_Store
+playwright-report/
+test-results/
+# Keep recorded HAR fixtures, but never commit a HAR captured from a real
+# logged-in session (it can contain auth cookies / personal data).
+*.live.har
+
+# Local setup notes (may contain the service key in plain text)
+MAIN-PC-SETUP.md
+
+# Personal order history / "usuals" (the user's own purchase data)
+data/
+
+# Raw receipts contain PII (name, address, card, order numbers) — never commit.
+# The cleaned, product-only seed/usuals.seed.json IS committed.
+*.pdf
+seed/_raw/
+seed/_raw*/

@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-06-15",
+  "_note": "Synthetic sample offers. Replaced weekly by scripts/build-offers.mjs from the offers spreadsheet.",
+  "items": [
+    {
+      "name": "Soft White Toilet Rolls x9",
+      "sku": "/gol-ui/product/toilet-roll",
+      "size": "x9",
+      "category": "Household",
+      "standardPrice": "£6.50",
+      "offerPrice": "£5.00",
+      "nectarPrice": "£5.00",
+      "offerText": "Nectar Price"
+    },
+    {
+      "name": "Italian Chopped Tomatoes 400g",
+      "sku": "/gol-ui/product/chopped-tomatoes",
+      "size": "400g",
+      "category": "Pantry",
+      "standardPrice": "£0.75",
+      "offerPrice": "£0.50",
+      "nectarPrice": "£0.50",
+      "offerText": "½ Price"
+    },
+    {
+      "name": "Medium Roast Ground Coffee 227g",
+      "sku": "/gol-ui/product/ground-coffee",
+      "size": "227g",
+      "category": "Beverages",
+      "standardPrice": "£4.00",
+      "offerPrice": "£3.00",
+      "nectarPrice": "£3.00",
+      "offerText": "Was £4.00"
+    },
+    {
+      "name": "Diet Cola 2L",
+      "sku": "/gol-ui/product/cola",
+      "size": "2L",
+      "category": "Beverages",
+      "standardPrice": "£2.25",
+      "offerPrice": "£1.50",
+      "nectarPrice": "£1.50",
+      "offerText": "Nectar Price"
+    },
+    {
+      "name": "Surface Cleaner Spray 500ml",
+      "sku": "/gol-ui/product/surface-cleaner-spray-500ml",
+      "size": "500ml",
+      "category": "Household",
+      "standardPrice": "£2.50",
+      "offerPrice": "£1.75",
+      "offerText": "Was £2.50"
+    },
+    {
+      "name": "Baby Wipes Sensitive 12x56",
+      "sku": "/gol-ui/product/baby-wipes-sensitive",
+      "size": "12x56",
+      "category": "Baby",
+      "standardPrice": "£8.00",
+      "offerPrice": "£5.00",
+      "offerText": "Was £8.00"
+    }
+  ]
+}
