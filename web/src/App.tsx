@@ -39,6 +39,9 @@ export function App() {
   const [view, setView] = useState<View>("kitchen");
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [session, setSession] = useState<SessionStatus | null>(null);
+  // No basket service configured → running on sample data (AI features still work).
+  const basketConfigured = Boolean(import.meta.env.VITE_BASKET_API_URL);
+  const [demoDismissed, setDemoDismissed] = usePersistedState("pp_demo_dismissed", false);
 
   useEffect(() => {
     let alive = true;
@@ -88,6 +91,15 @@ export function App() {
 
       <div className="content">
         <div className="main">
+          {!basketConfigured && !demoDismissed && (
+            <div className="demoBanner">
+              <span>
+                🧪 <strong>Demo mode</strong> — meal planning, recipes and the assistant run on your Anthropic key;
+                the products shown are sample data. To fill a real Sainsbury's basket, connect the basket service (see the README).
+              </span>
+              <button className="linkBtn" onClick={() => setDemoDismissed(true)}>Dismiss</button>
+            </div>
+          )}
           <div className="topbar">
             <div>
               <h2>{title}</h2>

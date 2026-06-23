@@ -82,6 +82,12 @@ a { color: var(--primary); }
 .dot.on { background: var(--secondary); }
 .dot.busy { background: var(--accent); }
 
+/* ── Demo-mode banner ───────────────────────────────────────────────────── */
+.demoBanner { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 11px 14px; border-radius: var(--radius-sm); font-size: 13px; line-height: 1.5;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.demoBanner > span { flex: 1; }
+.demoBanner .linkBtn { flex: none; }
+
 /* ── Topbar ─────────────────────────────────────────────────────────────── */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .topbar h2 { font-size: 24px; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
