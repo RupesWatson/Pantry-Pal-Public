@@ -1,9 +1,15 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { addToBasket } from "../lib/api";
+import { addToBasket, getUsuals, loadFrequency, loadThings, type FreqData } from "../lib/api";
+import { parsePrice, priceFor } from "../lib/catalogue";
+import { combineThings } from "../lib/cadence";
+import { factsForName } from "../lib/productFacts";
 import { buildWeeklyShop } from "../lib/weeklyShop";
+import { usePersistedState } from "../lib/usePersistedState";
 import { useStore } from "../lib/store";
-import type { ShoppingItem, ShoppingSource } from "../lib/types";
+import type { ShoppingItem, ShoppingSource, Thing, Usual } from "../lib/types";
+import { CategoryFilter, categoryCounts } from "./CategoryFilter";
+import { HoverInfo } from "./HoverInfo";
 
 const SOURCE_META: Record<ShoppingSource, { label: string; icon: string }> = {
   meal: { label: "For your meals", icon: "🍽" },
@@ -21,11 +27,66 @@ export function ShoppingList() {
   const [adding, setAdding] = useState<Set<string>>(new Set());
   const [bulk, setBulk] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [catFilter, setCatFilter] = usePersistedState<string | null>("pp_list_cat", null);
 
   const addedNames = useMemo(
     () => new Set(workingBasket.filter((i) => i.status === "added").map((i) => i.name.toLowerCase())),
     [workingBasket]
   );
+
+  // Load cadence data so each line can show its order history on hover.
+  const [things, setThings] = useState<Thing[]>([]);
+  const [usuals, setUsuals] = useState<Usual[]>([]);
+  const [freq, setFreq] = useState<FreqData | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadThings().then((t) => { if (alive && t?.things) setThings(t.things); });
+    void getUsuals().then((u) => { if (alive) setUsuals(u.usuals); });
+    void loadFrequency().then((f) => { if (alive) setFreq(f); });
+    return () => { alive = false; };
+  }, []);
+  const allThings = useMemo(() => combineThings(things, manualThings), [things, manualThings]);
+  const factsOf = useMemo(() => {
+    const cache = new Map<string, ReturnType<typeof factsForName>>();
+    return (name: string) => {
+      let f = cache.get(name);
+      if (!f) { f = factsForName(name, allThings, usuals, freq); cache.set(name, f); }
+      return f;
+    };
+  }, [allThings, usuals, freq]);
+
+  // Resolve each item's price from the Sainsbury's catalogue (by sku, else name).
+  type ItemPrice = { price: number | null; nectar: number | null; priceStr?: string; nectarStr?: string };
+  const [prices, setPrices] = useState<Map<string, ItemPrice>>(new Map());
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const map = new Map<string, ItemPrice>();
+      for (const item of shoppingList) {
+        if (map.has(item.name)) continue;
+        const p = await priceFor(item.sku, item.name);
+        if (p?.price) map.set(item.name, { price: parsePrice(p.price), nectar: parsePrice(p.nectarPrice), priceStr: p.price, nectarStr: p.nectarPrice });
+      }
+      if (alive) setPrices(map);
+    })();
+    return () => { alive = false; };
+  }, [shoppingList]);
+
+  const lineCount = (q?: string) => { const m = /^\s*(\d+)\s*$/.exec(q ?? ""); return m ? Math.min(12, Math.max(1, parseInt(m[1]!, 10))) : 1; };
+  const fmt = (n: number) => `£${n.toFixed(2)}`;
+
+  // Total for the currently-visible items (respects the category filter).
+  const totals = useMemo(() => {
+    const items = catFilter ? shoppingList.filter((i) => i.category === catFilter) : shoppingList;
+    let std = 0, nectar = 0, priced = 0, unpriced = 0;
+    for (const it of items) {
+      const p = prices.get(it.name);
+      const c = lineCount(it.quantity);
+      if (p?.price != null) { std += p.price * c; nectar += (p.nectar ?? p.price) * c; priced++; }
+      else unpriced++;
+    }
+    return { std, nectar, priced, unpriced, save: std - nectar };
+  }, [shoppingList, prices, catFilter]);
 
   const build = async () => {
     setBuilding(true);
@@ -88,14 +149,21 @@ export function ShoppingList() {
     }
   };
 
-  // Group by source (why it's on the list) — the insightful view.
+  const categories = useMemo(() => categoryCounts(shoppingList, (i) => i.category), [shoppingList]);
+
+  // Group by source (why it's on the list) — the insightful view, filtered by category.
   const grouped = useMemo(() => {
     const acc: Record<ShoppingSource, ShoppingItem[]> = { meal: [], due: [], staple: [], offer: [], manual: [] };
-    for (const item of shoppingList) acc[item.source ?? "manual"].push(item);
+    for (const item of shoppingList) {
+      if (catFilter && item.category !== catFilter) continue;
+      acc[item.source ?? "manual"].push(item);
+    }
     return acc;
-  }, [shoppingList]);
+  }, [shoppingList, catFilter]);
 
-  const pendingCount = shoppingList.filter((i) => !i.checked && !addedNames.has(i.name.toLowerCase())).length;
+  const pending = shoppingList.filter((i) => !i.checked && !addedNames.has(i.name.toLowerCase()));
+  const pendingCount = pending.length;
+  const pendingTotal = pending.reduce((s, it) => { const p = prices.get(it.name); return p?.price != null ? s + p.price * lineCount(it.quantity) : s; }, 0);
 
   const renderItem = (item: ShoppingItem) => {
     const isAdded = addedNames.has(item.name.toLowerCase());
@@ -109,13 +177,24 @@ export function ShoppingList() {
         >
           {item.checked ? "✓" : ""}
         </button>
-        <div className="itemName" style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+        <div className="itemName" style={{ display: "flex", flexDirection: "column", gap: 1, flex: 1, minWidth: 0 }}>
           <span className={item.checked ? "done" : ""}>
-            {item.name}
+            <HoverInfo {...factsOf(item.name)}>{item.name}</HoverInfo>
             {item.quantity && <span className="qty">{item.quantity}</span>}
           </span>
           {item.reason && <small className="reason">{item.reason}</small>}
         </div>
+        {(() => {
+          const p = prices.get(item.name);
+          const c = lineCount(item.quantity);
+          if (p?.price == null) return null;
+          return (
+            <span className="itemPrice">
+              {fmt(p.price * c)}
+              {p.nectar != null && p.nectar < p.price && <small className="priceNectar">Nectar {fmt(p.nectar * c)}</small>}
+            </span>
+          );
+        })()}
         {isAdded ? (
           <span className="itemTag">✓ in basket</span>
         ) : (
@@ -141,11 +220,18 @@ export function ShoppingList() {
         </div>
         {error && <p className="error">{error}</p>}
         {notice && <div className="banner">{notice}</div>}
+        {shoppingList.length > 0 && categories.length > 1 && (
+          <div className="filterRow">
+            <CategoryFilter categories={categories} value={catFilter} onChange={setCatFilter} />
+          </div>
+        )}
 
         {shoppingList.length === 0 ? (
           <p className="muted">
             Tap <strong>Build this week's shop</strong> to combine your meal plan with what's due to reorder.
           </p>
+        ) : SOURCE_ORDER.every((s) => grouped[s].length === 0) ? (
+          <p className="muted">No items in this category.</p>
         ) : (
           SOURCE_ORDER.filter((s) => grouped[s].length > 0).map((s) => (
             <div key={s}>
@@ -154,12 +240,25 @@ export function ShoppingList() {
             </div>
           ))
         )}
+
+        {shoppingList.length > 0 && totals.priced > 0 && (
+          <div className="totalBar">
+            <span className="totalLabel">Estimated total{catFilter ? ` · ${catFilter}` : ""}</span>
+            <span className="totalValue">
+              {fmt(totals.std)}
+              {totals.save > 0.005 && (
+                <small className="totalNectar">{fmt(totals.nectar)} with Nectar · save {fmt(totals.save)}</small>
+              )}
+              {totals.unpriced > 0 && <small className="muted" style={{ marginLeft: 8 }}>+{totals.unpriced} not priced</small>}
+            </span>
+          </div>
+        )}
       </div>
 
       {shoppingList.length > 0 && (
         <div className="card stack">
           <button className="btn primary block lg" onClick={addAll} disabled={bulk || pendingCount === 0}>
-            {bulk ? "Adding to basket…" : `🛒 Add all to basket (${pendingCount})`}
+            {bulk ? "Adding to basket…" : `🛒 Add all to basket (${pendingCount}${pendingTotal > 0 ? ` · ${fmt(pendingTotal)}` : ""})`}
           </button>
           <div className="banner warn">
             <span>⚠️</span>

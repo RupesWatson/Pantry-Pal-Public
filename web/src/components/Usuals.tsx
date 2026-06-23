@@ -4,18 +4,27 @@ import {
   fileToDataUrl,
   fileToDownscaledDataUrl,
   getUsuals,
+  loadFrequency,
   loadThings,
   parseReceipt,
   saveToOrders,
+  type FreqData,
 } from "../lib/api";
 import { classify, combineThings, formatDaysSince, formatInterval, type Reorder } from "../lib/cadence";
+import { parsePrice } from "../lib/catalogue";
+import { factsFromThing, factsFromVariant } from "../lib/productFacts";
+import { usePersistedState } from "../lib/usePersistedState";
 import { useStore } from "../lib/store";
 import type { ParsedReceiptItem, Thing, ThingsSeed } from "../lib/types";
+import { CategoryFilter, catIcon } from "./CategoryFilter";
+import { HoverInfo } from "./HoverInfo";
+
+type SortKey = "smart" | "bought" | "az";
 
 type Tab = "week" | "history";
 
 function ThingRow({
-  thing, reorder, onAddToList, expanded, onToggle, onRemoveManual,
+  thing, reorder, onAddToList, expanded, onToggle, onRemoveManual, freq, showCat,
 }: {
   thing: Thing;
   reorder?: Reorder;
@@ -23,6 +32,8 @@ function ThingRow({
   expanded: boolean;
   onToggle: () => void;
   onRemoveManual?: (id: string) => void;
+  freq?: FreqData | null;
+  showCat?: boolean;
 }) {
   const qty = thing.typicalQty && thing.typicalQty !== "1" ? thing.typicalQty : undefined;
   const last = reorder ? formatDaysSince(reorder.daysSince) : null;
@@ -35,11 +46,12 @@ function ThingRow({
       <div className="thingMain">
         <button className="thingTitle" onClick={onToggle} aria-label={`Show variants for ${thing.thing}`}>
           <span className="caret">{expanded ? "▾" : "▸"}</span>
-          <span className="thingName">{thing.thing}</span>
+          <span className="thingName"><HoverInfo {...factsFromThing(thing, freq)}>{thing.thing}</HoverInfo></span>
           {thing.manual && <span className="manualBadge">you added</span>}
           <span className="variantCount">{thing.variants.length > 1 ? `(${thing.variants.length})` : ""}</span>
         </button>
         <div className="thingMeta">
+          {showCat && <span className="catPill">{catIcon(thing.category)} {thing.category}</span>}
           {last && <span>last: {last}</span>}
           {interval && <span>· {interval}</span>}
           {pref?.currentPrice ? (
@@ -66,9 +78,9 @@ function ThingRow({
         <div className="variants">
           {thing.variants.map((v) => (
             <div key={v.name} className="variantRow">
-              <span className="variantName">{v.name}</span>
+              <span className="variantName"><HoverInfo {...factsFromVariant(v)}>{v.name}</HoverInfo></span>
               <span className="variantMeta">
-                ×{v.timesBought}{v.lastPrice ? ` · ${v.lastPrice}` : ""}
+                <HoverInfo {...factsFromVariant(v)}>×{v.timesBought}{v.lastPrice ? ` · ${v.lastPrice}` : ""}</HoverInfo>
               </span>
               <button className="iconBtn sm" onClick={() => onAddToList(v.name, thing.category, qty, v.sku)}>+ List</button>
             </div>
@@ -101,13 +113,17 @@ export function Usuals() {
 
   // The two data sources
   const [things, setThings] = useState<ThingsSeed | null>(null);
+  const [freq, setFreq] = useState<FreqData | null>(null);
   const [source, setSource] = useState<"live" | "cache" | "seed" | "empty">("empty");
   const [cachedAt, setCachedAt] = useState<number | undefined>(undefined);
 
   // UI state
   const [tab, setTab] = useState<Tab>("week");
   const [search, setSearch] = useState("");
+  const [catFilter, setCatFilter] = usePersistedState<string | null>("pp_usuals_cat", null);
+  const [sortKey, setSortKey] = usePersistedState<SortKey>("pp_usuals_sort", "smart");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [openCats, setOpenCats] = useState<Set<string>>(new Set());
   const [showAllLater, setShowAllLater] = useState(false);
   const [showOccasional, setShowOccasional] = useState(false);
 
@@ -119,6 +135,7 @@ export function Usuals() {
       if (!alive) return;
       setThings(t);
     })();
+    void loadFrequency().then((f) => { if (alive) setFreq(f); });
     (async () => {
       try {
         const { source: s, cachedAt: ts, usuals } = await getUsuals();
@@ -135,10 +152,56 @@ export function Usuals() {
 
   const allThings = useMemo(() => combineThings(things?.things ?? [], manualThings), [things, manualThings]);
 
-  const buckets = useMemo(() => {
+  const allBuckets = useMemo(() => {
     if (allThings.length === 0) return { staples: [], due: [], soon: [], later: [], occasional: [] as Thing[] };
     return classify(allThings);
   }, [allThings]);
+
+  // Categories present (with counts) for the filter chips.
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of allThings) counts.set(t.category, (counts.get(t.category) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [allThings]);
+
+  // Apply the category filter + chosen sort to every cadence bucket. (Default
+  // "smart" keeps classify()'s order — most-overdue / most-bought.)
+  const buckets = useMemo(() => {
+    const sortR = (rs: Reorder[]) => {
+      if (sortKey === "smart") return rs;
+      const c = [...rs];
+      if (sortKey === "bought") c.sort((a, b) => b.thing.timesBought - a.thing.timesBought);
+      else c.sort((a, b) => a.thing.thing.localeCompare(b.thing.thing));
+      return c;
+    };
+    const sortT = (ts: Thing[]) => {
+      if (sortKey === "smart") return ts;
+      const c = [...ts];
+      if (sortKey === "bought") c.sort((a, b) => b.timesBought - a.timesBought);
+      else c.sort((a, b) => a.thing.localeCompare(b.thing));
+      return c;
+    };
+    const okR = (r: Reorder) => !catFilter || r.thing.category === catFilter;
+    const okT = (t: Thing) => !catFilter || t.category === catFilter;
+    return {
+      due: sortR(allBuckets.due.filter(okR)),
+      staples: sortR(allBuckets.staples.filter(okR)),
+      soon: sortR(allBuckets.soon.filter(okR)),
+      later: sortR(allBuckets.later.filter(okR)),
+      occasional: sortT(allBuckets.occasional.filter(okT)),
+    };
+  }, [allBuckets, catFilter, sortKey]);
+
+  // Total cost to add a bucket (uses each thing's current/last price × usual qty).
+  const fmtP = (n: number) => `£${n.toFixed(2)}`;
+  const bucketTotal = (rs: Reorder[]) =>
+    rs.reduce((s, r) => {
+      const p = parsePrice(r.thing.preferred?.currentPrice ?? r.thing.preferred?.lastPrice);
+      const c = r.thing.typicalQty && /^\d+$/.test(r.thing.typicalQty) ? Number(r.thing.typicalQty) : 1;
+      return p != null ? s + p * c : s;
+    }, 0);
+  const dueTotal = bucketTotal(buckets.due);
+  const staplesTotal = bucketTotal(buckets.staples);
 
   const onAddToList = (name: string, category: string, quantity?: string, sku?: string) => {
     addListItems([{ name, category, quantity, sku }]);
@@ -147,6 +210,9 @@ export function Usuals() {
 
   const toggle = (id: string) => {
     setExpanded((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  };
+  const toggleCat = (cat: string) => {
+    setOpenCats((p) => { const n = new Set(p); if (n.has(cat)) n.delete(cat); else n.add(cat); return n; });
   };
 
   // ── Receipts ────────────────────────────────────────────────────────────────
@@ -266,6 +332,23 @@ export function Usuals() {
         )}
       </div>
 
+      {/* ── Category filter + sort ──────────────────────────────────────────────── */}
+      {(things !== null || manualThings.length > 0) && categories.length > 1 && (
+        <div className="filterRow">
+          <CategoryFilter categories={categories} value={catFilter} onChange={setCatFilter} />
+          {tab === "week" && (
+            <label className="sortBox">
+              Sort
+              <select value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
+                <option value="smart">Most overdue</option>
+                <option value="bought">Most bought</option>
+                <option value="az">A–Z</option>
+              </select>
+            </label>
+          )}
+        </div>
+      )}
+
       {things === null && manualThings.length === 0 && (
         <div className="card center"><p className="muted">Loading your shopping picture…</p></div>
       )}
@@ -284,15 +367,19 @@ export function Usuals() {
                   addListItems(buckets.due.filter(r => r.thing.preferred).map(r => ({ name: r.thing.preferred!.name, category: r.thing.category, quantity: r.thing.typicalQty !== "1" ? r.thing.typicalQty : undefined, sku: r.thing.preferred!.sku })));
                   setNotice(`Added ${buckets.due.length} due items to your list.`);
                 }}>
-                  Add all to list
+                  Add all to list{dueTotal > 0 ? ` · ${fmtP(dueTotal)}` : ""}
                 </button>
               )}
             </div>
             {buckets.due.length === 0 ? (
               <p className="muted">Nothing's due right now — nice.</p>
-            ) : buckets.due.map((r) => (
-              <ThingRow key={r.thing.id} thing={r.thing} reorder={r} onAddToList={onAddToList} expanded={expanded.has(r.thing.id)} onToggle={() => toggle(r.thing.id)} onRemoveManual={removeManualThing} />
-            ))}
+            ) : (
+              <div className="thingGrid">
+                {buckets.due.map((r) => (
+                  <ThingRow key={r.thing.id} thing={r.thing} reorder={r} onAddToList={onAddToList} expanded={expanded.has(r.thing.id)} onToggle={() => toggle(r.thing.id)} onRemoveManual={removeManualThing} freq={freq} showCat={!catFilter} />
+                ))}
+              </div>
+            )}
           </section>
 
           {/* ── EVERY-SHOP STAPLES ─────────────────────────────────────────────── */}
@@ -307,13 +394,15 @@ export function Usuals() {
                   addListItems(buckets.staples.filter(r => r.thing.preferred).map(r => ({ name: r.thing.preferred!.name, category: r.thing.category, quantity: r.thing.typicalQty !== "1" ? r.thing.typicalQty : undefined, sku: r.thing.preferred!.sku })));
                   setNotice(`Added ${buckets.staples.length} staples to your list.`);
                 }}>
-                  Add all to list
+                  Add all to list{staplesTotal > 0 ? ` · ${fmtP(staplesTotal)}` : ""}
                 </button>
               )}
             </div>
-            {buckets.staples.map((r) => (
-              <ThingRow key={r.thing.id} thing={r.thing} reorder={r} onAddToList={onAddToList} expanded={expanded.has(r.thing.id)} onToggle={() => toggle(r.thing.id)} onRemoveManual={removeManualThing} />
-            ))}
+            <div className="thingGrid">
+              {buckets.staples.map((r) => (
+                <ThingRow key={r.thing.id} thing={r.thing} reorder={r} onAddToList={onAddToList} expanded={expanded.has(r.thing.id)} onToggle={() => toggle(r.thing.id)} onRemoveManual={removeManualThing} freq={freq} showCat={!catFilter} />
+              ))}
+            </div>
           </section>
 
           {/* ── COMING UP SOON ─────────────────────────────────────────────────── */}
@@ -326,9 +415,13 @@ export function Usuals() {
             </div>
             {buckets.soon.length === 0 ? (
               <p className="muted">Nothing's looming.</p>
-            ) : buckets.soon.map((r) => (
-              <ThingRow key={r.thing.id} thing={r.thing} reorder={r} onAddToList={onAddToList} expanded={expanded.has(r.thing.id)} onToggle={() => toggle(r.thing.id)} onRemoveManual={removeManualThing} />
-            ))}
+            ) : (
+              <div className="thingGrid">
+                {buckets.soon.map((r) => (
+                  <ThingRow key={r.thing.id} thing={r.thing} reorder={r} onAddToList={onAddToList} expanded={expanded.has(r.thing.id)} onToggle={() => toggle(r.thing.id)} onRemoveManual={removeManualThing} freq={freq} showCat={!catFilter} />
+                ))}
+              </div>
+            )}
           </section>
 
           {/* ── LATER & OCCASIONAL (collapsed) ─────────────────────────────────── */}
@@ -339,10 +432,12 @@ export function Usuals() {
                 <details open={showAllLater}>
                   <summary>Periodic, not yet due ({buckets.later.length})</summary>
                   <div style={{ marginTop: 8 }}>
-                    {buckets.later.slice(0, showAllLater ? undefined : 5).map((r) => (
-                      <ThingRow key={r.thing.id} thing={r.thing} reorder={r} onAddToList={onAddToList} expanded={expanded.has(r.thing.id)} onToggle={() => toggle(r.thing.id)} onRemoveManual={removeManualThing} />
-                    ))}
-                    {!showAllLater && buckets.later.length > 5 && (
+                    <div className="thingGrid">
+                      {buckets.later.slice(0, showAllLater ? undefined : 6).map((r) => (
+                        <ThingRow key={r.thing.id} thing={r.thing} reorder={r} onAddToList={onAddToList} expanded={expanded.has(r.thing.id)} onToggle={() => toggle(r.thing.id)} onRemoveManual={removeManualThing} freq={freq} showCat={!catFilter} />
+                      ))}
+                    </div>
+                    {!showAllLater && buckets.later.length > 6 && (
                       <button className="linkBtn" onClick={() => setShowAllLater(true)}>Show all {buckets.later.length}</button>
                     )}
                   </div>
@@ -352,10 +447,12 @@ export function Usuals() {
                 <details open={showOccasional}>
                   <summary>Occasional ({buckets.occasional.length})</summary>
                   <div style={{ marginTop: 8 }}>
-                    {buckets.occasional.slice(0, showOccasional ? undefined : 5).map((t) => (
-                      <ThingRow key={t.id} thing={t} onAddToList={onAddToList} expanded={expanded.has(t.id)} onToggle={() => toggle(t.id)} onRemoveManual={removeManualThing} />
-                    ))}
-                    {!showOccasional && buckets.occasional.length > 5 && (
+                    <div className="thingGrid">
+                      {buckets.occasional.slice(0, showOccasional ? undefined : 6).map((t) => (
+                        <ThingRow key={t.id} thing={t} onAddToList={onAddToList} expanded={expanded.has(t.id)} onToggle={() => toggle(t.id)} onRemoveManual={removeManualThing} freq={freq} />
+                      ))}
+                    </div>
+                    {!showOccasional && buckets.occasional.length > 6 && (
                       <button className="linkBtn" onClick={() => setShowOccasional(true)}>Show all {buckets.occasional.length}</button>
                     )}
                   </div>
@@ -376,18 +473,27 @@ export function Usuals() {
           />
           {things && (
             <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-              Built from {things.receiptsImported} receipts · {things.dateRange.from} → {things.dateRange.to}
+              Built from {things.ordersImported ?? things.receiptsImported} orders · {things.dateRange.from} → {things.dateRange.to}
               {manualThings.length > 0 ? ` · +${manualThings.length} you added` : ""}
             </p>
           )}
-          {Object.entries(historyByCategory).map(([cat, items]) => (
-            <div key={cat}>
-              <div className="catTitle">{cat} ({items.length})</div>
+          {Object.entries(historyByCategory).filter(([cat]) => !catFilter || cat === catFilter).map(([cat, items]) => {
+            const open = search.trim().length > 0 || openCats.has(cat) || catFilter === cat;
+            return (
+            <div key={cat} className="catBox">
+              <button className="catBoxHead" onClick={() => toggleCat(cat)} aria-expanded={open}>
+                <span>{cat}</span>
+                <span className="catCount">{items.length}</span>
+                <span className="caret">{open ? "▾" : "▸"}</span>
+              </button>
+              {open && <div className="thingGrid">
               {items.map((t) => (
-                <ThingRow key={t.id} thing={t} onAddToList={onAddToList} expanded={expanded.has(t.id)} onToggle={() => toggle(t.id)} onRemoveManual={removeManualThing} />
+                <ThingRow key={t.id} thing={t} onAddToList={onAddToList} expanded={expanded.has(t.id)} onToggle={() => toggle(t.id)} onRemoveManual={removeManualThing} freq={freq} />
               ))}
+              </div>}
             </div>
-          ))}
+            );
+          })}
           {historyFiltered.length === 0 && <p className="muted">No matches.</p>}
         </section>
       )}

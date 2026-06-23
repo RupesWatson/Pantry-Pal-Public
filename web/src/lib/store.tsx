@@ -37,7 +37,16 @@ function specToThing(spec: ManualThingSpec): Thing {
 }
 
 export const DEFAULT_HOUSEHOLD =
-  "Cooking for a household of three — two eat meat, one is vegetarian. Each weeknight there is one meat- or fish-based main for the meat-eaters, plus a simple vegetarian salad or low-effort dish for the vegetarian.";
+  "Cooking dinner for a household of three.\n" +
+  "- The two meat-eaters share the same main each night. Both prefer chicken (and chicken breast when there's a choice). One of them doesn't eat fish except breaded fish (e.g. fish fingers / breaded fillets), so the shared main should be meat — usually chicken — and never plain (un-breaded) fish; breaded fish is fine occasionally.\n" +
+  "- The third person is pescatarian (vegetarian but also eats fish), so their option alongside can be vegetarian or fish.\n" +
+  "- The freezer usually holds large packets of chicken tenders — good for a quick main and already in stock, so no need to shop for them.";
+
+// Earlier default(s); a saved value equal to one of these is migrated to the new
+// DEFAULT_HOUSEHOLD (so unedited households update; custom edits are preserved).
+const OLD_DEFAULT_HOUSEHOLDS = [
+  "Cooking for a household of three — two eat meat, one is vegetarian. Each weeknight there is one meat- or fish-based main for the meat-eaters, plus a simple vegetarian salad or low-effort dish for the vegetarian.",
+];
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -103,7 +112,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [pantry, setPantryState] = useState<Ingredient[]>(() => load(KEYS.pantry, []));
   const [plan, setPlanState] = useState<PlanDay[]>(() => load(KEYS.plan, []));
   const [brief, setBriefState] = useState<string>(() => load(KEYS.brief, ""));
-  const [household, setHouseholdState] = useState<string>(() => load(KEYS.household, DEFAULT_HOUSEHOLD));
+  const [household, setHouseholdState] = useState<string>(() => {
+    const saved = load<string>(KEYS.household, "");
+    return !saved || OLD_DEFAULT_HOUSEHOLDS.includes(saved.trim()) ? DEFAULT_HOUSEHOLD : saved;
+  });
   const [usualsCache, setUsualsCacheState] = useState<string[]>(() => load(KEYS.usualsCache, []));
   const [manualThings, setManualThings] = useState<Thing[]>(() => load(KEYS.manualThings, []));
   const [shoppingList, setListState] = useState<ShoppingItem[]>(() => load(KEYS.list, []));

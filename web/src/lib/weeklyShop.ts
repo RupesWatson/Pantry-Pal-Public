@@ -1,5 +1,6 @@
 import { buildShoppingList, loadThings } from "./api";
 import { classify, combineThings, formatDaysSince, formatInterval } from "./cadence";
+import { matchCatalogue } from "./catalogue";
 import type { Ingredient, PlanDay, ShoppingItem, Thing } from "./types";
 
 type DraftItem = Omit<ShoppingItem, "checked">;
@@ -52,6 +53,15 @@ export async function buildWeeklyShop(
     });
     const items = await buildShoppingList({ recipes, pantry: pantry.map((i) => i.name) });
     mealItems = items.map((i) => ({ ...i, source: "meal" as const }));
+    // Resolve each recipe ingredient to a real Sainsbury's catalogue product so it
+    // carries a sku (exact basket add) + a current price, when not already set.
+    mealItems = await Promise.all(
+      mealItems.map(async (it) => {
+        if (it.sku) return it;
+        const m = await matchCatalogue(it.name);
+        return m?.sku ? { ...it, sku: m.sku } : it;
+      })
+    );
   }
 
   // 2. Cadence: due + staples from the clustered "things".

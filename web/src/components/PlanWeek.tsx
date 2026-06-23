@@ -1,20 +1,48 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { generatePlan } from "../lib/api";
+import { generatePlan, getUsuals, loadFrequency, loadThings, type FreqData } from "../lib/api";
+import { combineThings } from "../lib/cadence";
+import { matchCatalogue } from "../lib/catalogue";
+import { factsForName } from "../lib/productFacts";
 import { currentMonthName, getSuggestionChips, seasonalProduceNow } from "../lib/seasonality";
 import { useStore } from "../lib/store";
+import type { PlanDay, Thing, Usual } from "../lib/types";
+import { ProductName } from "./ProductName";
 import { RecipeCompare } from "./RecipeCompare";
+import { RecipeDetail } from "./RecipeDetail";
 
 export function PlanWeek() {
   const {
     pantry, brief, setBrief, plan, setPlan, compare, toggleCompare, clearCompare,
-    household, setHousehold, usualsCache,
+    household, setHousehold, usualsCache, manualThings, addListItems,
   } = useStore();
   const [servings, setServings] = useState(2);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showCompare, setShowCompare] = useState(false);
   const [showWho, setShowWho] = useState(false);
+  const [detail, setDetail] = useState<PlanDay | null>(null);
+
+  // Cadence data so plan ingredients can show which you usually buy / are due.
+  const [things, setThings] = useState<Thing[]>([]);
+  const [usuals, setUsuals] = useState<Usual[]>([]);
+  const [freq, setFreq] = useState<FreqData | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadThings().then((t) => { if (alive && t?.things) setThings(t.things); });
+    void getUsuals().then((u) => { if (alive) setUsuals(u.usuals); });
+    void loadFrequency().then((f) => { if (alive) setFreq(f); });
+    return () => { alive = false; };
+  }, []);
+  const allThings = useMemo(() => combineThings(things, manualThings), [things, manualThings]);
+  const factsOf = useMemo(() => {
+    const cache = new Map<string, ReturnType<typeof factsForName>>();
+    return (name: string) => {
+      let f = cache.get(name);
+      if (!f) { f = factsForName(name, allThings, usuals, freq); cache.set(name, f); }
+      return f;
+    };
+  }, [allThings, usuals, freq]);
 
   const chips = getSuggestionChips();
   const month = currentMonthName();
@@ -71,7 +99,7 @@ export function PlanWeek() {
             />
           ) : (
             <p className="muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
-              Meat main for the meat-eaters + a veg option each day. Tap to edit.
+              Chicken-led main for the meat-eaters (no plain fish) + a veg-or-fish option alongside. Tap to edit.
             </p>
           )}
         </div>
@@ -121,10 +149,13 @@ export function PlanWeek() {
               ⚖ Compare{compareRecipes.length > 0 ? ` (${compareRecipes.length})` : ""}
             </button>
           </div>
-          <p className="muted" style={{ margin: "0 0 12px" }}>Meat main + a veg option each day. Tick 2–3 mains to compare.</p>
+          <p className="muted" style={{ margin: "0 0 12px" }}>Chicken-led main + a veg-or-fish option each day. Tick 2–3 mains to compare.</p>
           <div className="planGrid">
             {plan.map(({ day, recipe, vegOption }) => {
               const sel = compare.includes(recipe.id);
+              const ings = recipe.ingredients.map((ing) => ({ ing, facts: factsOf(ing.name) }));
+              const usualCount = ings.filter((x) => x.facts.rows.length > 0).length;
+              const dueCount = ings.filter((x) => x.facts.cycle?.overdue).length;
               return (
                 <div className={`planCard${sel ? " sel" : ""}`} key={day}>
                   <button className="cmpToggle" onClick={() => toggleCompare(recipe.id)} aria-label="Select to compare">
@@ -138,7 +169,20 @@ export function PlanWeek() {
                     <span>⏱ {recipe.cookTimeMinutes} min</span>
                     <span>📊 {recipe.difficulty}</span>
                     <span>🛒 {recipe.missingIngredients.length} to buy</span>
+                    {usualCount > 0 && <span className="tagUsual">✓ {usualCount} regular{usualCount > 1 ? "s" : ""}</span>}
+                    {dueCount > 0 && <span className="tagDue">🔁 {dueCount} due</span>}
                   </div>
+                  <details className="ingDetails">
+                    <summary>Ingredients ({recipe.ingredients.length}) — hover to see your history</summary>
+                    <ul className="ingList">
+                      {ings.map(({ ing, facts }, i) => (
+                        <li key={i} className={ing.have ? "have" : "miss"}>
+                          <ProductName name={ing.name} facts={facts} have={ing.have} />
+                          {ing.quantity && <span className="ingQty">{ing.quantity}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
                   {vegOption && (
                     <div className="vegOpt">
                       <span className="vegTag">🥗 Veg</span>
@@ -148,6 +192,9 @@ export function PlanWeek() {
                       )}
                     </div>
                   )}
+                  <button className="btn sm block recipeBtn" onClick={() => setDetail({ day, recipe, vegOption })}>
+                    📖 View recipe &amp; method
+                  </button>
                 </div>
               );
             })}
@@ -157,6 +204,22 @@ export function PlanWeek() {
 
       {showCompare && compareRecipes.length >= 2 && (
         <RecipeCompare recipes={compareRecipes} onClose={() => setShowCompare(false)} />
+      )}
+
+      {detail && (
+        <RecipeDetail
+          day={detail.day}
+          recipe={detail.recipe}
+          vegOption={detail.vegOption}
+          factsOf={factsOf}
+          onAddMissing={async (names) => {
+            const items = await Promise.all(
+              names.map(async (name) => ({ name, category: "Other", sku: (await matchCatalogue(name))?.sku }))
+            );
+            addListItems(items);
+          }}
+          onClose={() => setDetail(null)}
+        />
       )}
     </div>
   );

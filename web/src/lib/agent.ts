@@ -9,6 +9,7 @@ export type ToolName =
   | "add_to_shopping_list"
   | "remove_from_shopping_list"
   | "find_my_product"
+  | "search_catalogue"
   | "remember_product"
   | "add_to_basket"
   | "get_basket";

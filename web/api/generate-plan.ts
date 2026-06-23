@@ -15,9 +15,11 @@ type Body = {
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"] as const;
 
 const DEFAULT_HOUSEHOLD =
-  "The cook plans for a household of three. Two eat meat; one is vegetarian. " +
-  "Each weeknight there is one main MEAT- or fish-based meal for the meat-eaters, plus a simple " +
-  "vegetarian salad or low-effort dish for the vegetarian alongside.";
+  "Cooking dinner for a household of three. " +
+  "The two meat-eaters share the same main; both prefer chicken, and one prefers chicken breast when there's a choice. " +
+  "One of them doesn't eat fish except breaded fish, so the shared main should be meat — usually chicken — and never plain fish (breaded fish is fine occasionally). " +
+  "The third person is pescatarian (vegetarian but also eats fish), so their option alongside can be vegetarian or fish. " +
+  "The freezer usually holds large packets of chicken tenders, handy for a quick main and already in stock.";
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== "POST") {
@@ -41,8 +43,8 @@ Who's eating:
 ${household}
 
 Each day has TWO parts:
-1. "recipe" — the MAIN meal for the meat-eaters. Meat or fish based, a proper cooked dinner, serves ${servings ?? 2}. Full recipe with steps.
-2. "vegOption" — what the vegetarian has alongside: a SIMPLE salad or low-effort veg dish with minimal or no cooking. Where it makes sense, reuse components from the main (e.g. share the roasted veg, salad base, grains) so it's easy and nothing is wasted. Give just a short title, a one-line description, and its ingredient list — no elaborate method.
+1. "recipe" — the MAIN meal for the meat-eaters, serves ${servings ?? 2}. Built for their tastes above: meat-based and chicken-led (favour chicken, and chicken breast where there's a choice), with other meats for variety. NEVER plain/un-breaded fish (one of them won't eat it); breaded fish (e.g. fish fingers / breaded fillets) is fine occasionally. A proper cooked dinner with full steps.
+2. "vegOption" — what the pescatarian (vegetarian or fish) has alongside: a SIMPLE veg or fish dish with minimal or no cooking. Where it makes sense, reuse components from the main (e.g. share the roasted veg, salad base, grains) so it's easy and nothing is wasted. Give just a short title, a one-line description, and its ingredient list — no elaborate method.
 
 User's pantry / fridge inventory:
 ${pantry.length > 0 ? pantry.join(", ") : "(empty — assume they'll shop for everything)"}
@@ -61,8 +63,9 @@ ${seasonalProduce.length > 0 ? `In-season UK produce to favour where it fits: ${
 Rules:
 - Produce exactly 5 days, Mon–Fri. Each main must be DISTINCT (no repeats or near-duplicates).
 - MIX familiar and new: about half the mains should feel FAMILIAR — built around the regular products / tastes above (they lean Italian, organic, own-brand) — and the rest should be NEW ideas for variety.
-- Vary cuisine, protein source and cooking method across the week unless the brief forbids it.
-- Mains are meat or fish. vegOption is ALWAYS vegetarian.
+- Vary cuisine and cooking method across the week, but keep mains within the meat-eaters' tastes above (chicken-led; other meats for variety; no plain fish; breaded fish OK occasionally).
+- vegOption must suit the pescatarian — vegetarian OR fish (not meat).
+- On about one day, build a quick main around the chicken tenders that are usually in their freezer; mark those tenders have:true and keep them OUT of missingIngredients (no need to shop for them).
 - Lean on pantry items to minimise shopping where realistic; a sensible amount of fresh-buy is fine.
 - For each ingredient set "have" true ONLY if it clearly matches the pantry list; otherwise false.
 - "missingIngredients" lists main-recipe ingredients NOT in the pantry.

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { addToBasket, buildShoppingList, generatePlan, getLiveBasket, getUsuals, loadThings } from "../lib/api";
 import { runAgent, type AgentHandlers, type ToolName } from "../lib/agent";
 import { combineThings } from "../lib/cadence";
+import { searchCatalogue } from "../lib/catalogue";
 import { findMyProduct } from "../lib/productMatch";
 import type { ManualThingSpec, Usual } from "../lib/types";
 import { currentMonthName, seasonalProduceNow } from "../lib/seasonality";
@@ -23,6 +24,7 @@ const TOOL_LABEL: Record<ToolName, string> = {
   add_to_shopping_list: "Adding to your list",
   remove_from_shopping_list: "Updating the list",
   find_my_product: "Finding your usual product",
+  search_catalogue: "Searching the Sainsbury's catalogue",
   remember_product: "Remembering for next time",
   add_to_basket: "Adding to Sainsbury's basket",
   get_basket: "Reading your basket",
@@ -161,6 +163,15 @@ export function AssistantPanel({ onClose, onNavigate }: { onClose: () => void; o
             ? `${m.product?.name ?? m.thing}${m.source === "history" ? " (from history)" : ""}`
             : `no usual product for "${query}"`,
           data: m,
+        };
+      }
+      case "search_catalogue": {
+        const query = String(args.query ?? "");
+        const results = await searchCatalogue(query, 8);
+        return {
+          ok: results.length > 0,
+          summary: results.length ? `${results.length} match${results.length === 1 ? "" : "es"} for "${query}"` : `nothing for "${query}"`,
+          data: { results },
         };
       }
       case "remember_product": {

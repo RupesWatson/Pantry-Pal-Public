@@ -172,6 +172,22 @@ export async function loadThings(): Promise<ThingsSeed | null> {
   }
 }
 
+// ── Purchase frequency (for the hover sparkline) ─────────────────────────────
+
+export type FreqData = { from: string; to: string; months: string[]; things: Record<string, number[]> };
+
+/** Per-thing monthly buy counts, derived from receipts (CDN-cached, ~8KB). */
+export async function loadFrequency(): Promise<FreqData | null> {
+  try {
+    const res = await fetch("/data/frequency.json", { cache: "default" });
+    if (!res.ok) return null;
+    const d = (await res.json()) as FreqData;
+    return Array.isArray(d?.months) && d?.things ? d : null;
+  } catch {
+    return null;
+  }
+}
+
 // ── Weekly offers ────────────────────────────────────────────────────────────
 
 /**

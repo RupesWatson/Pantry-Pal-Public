@@ -6,9 +6,11 @@ import { ShoppingList } from "./components/ShoppingList";
 import { BasketView } from "./components/BasketView";
 import { Usuals } from "./components/Usuals";
 import { Offers } from "./components/Offers";
+import { Landing } from "./components/Landing";
 import { AssistantPanel } from "./components/AssistantPanel";
 import { getSessionStatus } from "./lib/api";
 import { useStore } from "./lib/store";
+import { usePersistedState } from "./lib/usePersistedState";
 import type { SessionStatus } from "./lib/types";
 
 type View = "kitchen" | "plan" | "list" | "usuals" | "offers" | "basket";
@@ -33,8 +35,9 @@ const TITLES: Record<View, { title: string; sub: string }> = {
 
 export function App() {
   const { shoppingList, workingBasket, reset } = useStore();
+  const [entered, setEntered] = usePersistedState("pp_entered", false);
   const [view, setView] = useState<View>("kitchen");
-  const [assistantOpen, setAssistantOpen] = useState(() => window.innerWidth >= 1180);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [session, setSession] = useState<SessionStatus | null>(null);
 
   useEffect(() => {
@@ -52,16 +55,18 @@ export function App() {
   const listCount = shoppingList.filter((i) => !i.checked).length;
   const { title, sub } = TITLES[view];
 
+  if (!entered) return <Landing onEnter={() => setEntered(true)} />;
+
   return (
     <div className="layout">
       <aside className="sidebar">
-        <div className="brand">
+        <button className="brand" onClick={() => setEntered(false)} title="Back to welcome page">
           <span className="logo">🥕</span>
           <div>
             <h1>Pantry Pal</h1>
             <small>Shopping assistant</small>
           </div>
-        </div>
+        </button>
         {NAV.map((n) => (
           <button key={n.key} className={`navItem${view === n.key ? " active" : ""}`} onClick={() => setView(n.key)}>
             <span className="ico">{n.ico}</span>

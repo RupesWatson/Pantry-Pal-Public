@@ -1,11 +1,35 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { analyzePantry, fileToDownscaledDataUrl } from "../lib/api";
+import { analyzePantry, fileToDownscaledDataUrl, getUsuals, loadFrequency, loadThings, type FreqData } from "../lib/api";
+import { combineThings } from "../lib/cadence";
+import { factsForName } from "../lib/productFacts";
 import { useStore } from "../lib/store";
-import type { Ingredient } from "../lib/types";
+import type { Ingredient, Thing, Usual } from "../lib/types";
+import { HoverInfo } from "./HoverInfo";
 
 export function PantryScan() {
-  const { pantry, setPantry } = useStore();
+  const { pantry, setPantry, manualThings } = useStore();
+
+  // Cadence data so scanned items can show "last bought" etc. on hover.
+  const [things, setThings] = useState<Thing[]>([]);
+  const [usuals, setUsuals] = useState<Usual[]>([]);
+  const [freq, setFreq] = useState<FreqData | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadThings().then((t) => { if (alive && t?.things) setThings(t.things); });
+    void getUsuals().then((u) => { if (alive) setUsuals(u.usuals); });
+    void loadFrequency().then((f) => { if (alive) setFreq(f); });
+    return () => { alive = false; };
+  }, []);
+  const allThings = useMemo(() => combineThings(things, manualThings), [things, manualThings]);
+  const factsOf = useMemo(() => {
+    const cache = new Map<string, ReturnType<typeof factsForName>>();
+    return (name: string) => {
+      let f = cache.get(name);
+      if (!f) { f = factsForName(name, allThings, usuals, freq); cache.set(name, f); }
+      return f;
+    };
+  }, [allThings, usuals, freq]);
   const [photos, setPhotos] = useState<string[]>([]);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -141,7 +165,7 @@ export function PantryScan() {
           <div className="chips">
             {pantry.map((i) => (
               <span className="chip" key={i.name}>
-                {i.name}
+                <HoverInfo {...factsOf(i.name)}>{i.name}</HoverInfo>
                 <button onClick={() => remove(i.name)} aria-label={`Remove ${i.name}`}>
                   ×
                 </button>

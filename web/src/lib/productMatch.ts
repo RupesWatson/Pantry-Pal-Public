@@ -19,6 +19,8 @@ export interface ProductMatch {
   found: boolean;
   /** Where the match came from: a clustered "thing" (rich), or the raw order history (fallback). */
   source?: "things" | "history";
+  /** id of the matched thing (for frequency lookup); absent for history-only matches. */
+  id?: string;
   thing?: string;
   product?: { name: string; size?: string; lastPrice?: string };
   /** Current Sainsbury's price + Nectar price + product URL, if matched to the catalogue. */
@@ -137,6 +139,7 @@ export function findMyProduct(query: string, things: Thing[], usuals: Usual[] = 
   return {
     found: true,
     source: "things",
+    id: t.id,
     thing: t.thing,
     product: pref ? { name: pref.name, size: pref.size, lastPrice: pref.lastPrice } : undefined,
     currentPrice: t.preferred?.currentPrice,

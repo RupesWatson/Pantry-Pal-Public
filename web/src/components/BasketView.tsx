@@ -1,14 +1,38 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { getLiveBasket, SAINSBURYS_BASKET_URL } from "../lib/api";
+import { getLiveBasket, getUsuals, loadFrequency, loadThings, SAINSBURYS_BASKET_URL, type FreqData } from "../lib/api";
+import { combineThings } from "../lib/cadence";
+import { factsForName } from "../lib/productFacts";
 import { useStore } from "../lib/store";
-import type { LiveBasket } from "../lib/types";
+import type { LiveBasket, Thing, Usual } from "../lib/types";
+import { HoverInfo } from "./HoverInfo";
 
 export function BasketView() {
-  const { workingBasket, clearWorkingBasket } = useStore();
+  const { workingBasket, clearWorkingBasket, manualThings } = useStore();
   const [live, setLive] = useState<LiveBasket | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Cadence data so each basket line can show its order history on hover.
+  const [things, setThings] = useState<Thing[]>([]);
+  const [usuals, setUsuals] = useState<Usual[]>([]);
+  const [freq, setFreq] = useState<FreqData | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadThings().then((t) => { if (alive && t?.things) setThings(t.things); });
+    void getUsuals().then((u) => { if (alive) setUsuals(u.usuals); });
+    void loadFrequency().then((f) => { if (alive) setFreq(f); });
+    return () => { alive = false; };
+  }, []);
+  const allThings = useMemo(() => combineThings(things, manualThings), [things, manualThings]);
+  const factsOf = useMemo(() => {
+    const cache = new Map<string, ReturnType<typeof factsForName>>();
+    return (name: string) => {
+      let f = cache.get(name);
+      if (!f) { f = factsForName(name, allThings, usuals, freq); cache.set(name, f); }
+      return f;
+    };
+  }, [allThings, usuals, freq]);
 
   const refresh = async () => {
     setLoading(true);
@@ -47,7 +71,7 @@ export function BasketView() {
               <div className="resultRow" key={i.name}>
                 <span className="ico">✅</span>
                 <div className="meta">
-                  <strong>{i.name}</strong>
+                  <strong><HoverInfo {...factsOf(i.name)}>{i.name}</HoverInfo></strong>
                   <small>{i.matchedTitle ?? "Added"}</small>
                 </div>
                 {i.url && <a className="iconBtn" href={i.url} target="_blank" rel="noopener noreferrer">View</a>}
@@ -57,7 +81,7 @@ export function BasketView() {
               <div className="resultRow" key={i.name}>
                 <span className="ico">⚠️</span>
                 <div className="meta">
-                  <strong>{i.name}</strong>
+                  <strong><HoverInfo {...factsOf(i.name)}>{i.name}</HoverInfo></strong>
                   <small>{i.error ?? "Couldn't add"}</small>
                 </div>
               </div>
@@ -92,7 +116,7 @@ export function BasketView() {
                   <div className="resultRow" key={`${it.title}-${i}`}>
                     <span className="ico">🛒</span>
                     <div className="meta">
-                      <strong>{it.title}</strong>
+                      <strong><HoverInfo {...factsOf(it.title)}>{it.title}</HoverInfo></strong>
                       <small>{[it.quantity, it.price].filter(Boolean).join(" · ") || " "}</small>
                     </div>
                   </div>

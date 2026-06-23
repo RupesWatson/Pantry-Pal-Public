@@ -181,7 +181,8 @@ export type ManualThingSpec = {
 
 export type ThingsSeed = {
   source: string;
-  receiptsImported: number;
+  receiptsImported?: number;
+  ordersImported?: number;
   dateRange: { from: string; to: string };
   shopCadenceDays: number;
   count: number;
